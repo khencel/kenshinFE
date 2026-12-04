@@ -112,7 +112,7 @@ export const updateRecord = async <T, TData>(
 
     if (!response.ok) {
         const error = await response.json();
-        console.error("Update record error:", error);
+        // console.error("Update record error:", error);
         throw new Error(error.detail || "Failed to update record");
     }
 
@@ -168,3 +168,37 @@ export const deleteRecord = async (
 function async<T>(endpoint: any, string: any, page: any, arg3: number, pageSize: any, arg5: number, search: any, arg7: string) {
     throw new Error("Function not implemented.");
 }
+
+
+export const getDataNoAuth = async <T,>(
+    endpoint: string,
+    page: number = 1,
+    pageSize: number = 10,
+    search: string = ""
+): Promise<PaginatedResponse<T>> => {
+
+    const [path, existingQuery] = endpoint.split("?");
+
+    const params = new URLSearchParams(existingQuery ?? "");
+
+    params.set("page", String(page));
+    params.set("page_size", String(pageSize));
+
+    if (search.trim()) {
+        params.set("search", search.trim());
+    }
+
+    const response = await fetch(
+        `${API_URL}/api/${path}?${params.toString()}`
+    );
+
+    if (!response.ok) {
+        const error = await response.json().catch(() => null);
+
+        throw new Error(
+            error?.detail || "Failed to fetch data"
+        );
+    }
+
+    return response.json();
+};

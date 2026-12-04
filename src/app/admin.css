@@ -402,7 +402,7 @@ input[type="text"], input[type="password"], input[type="email"] {
 .btnSuccess{
     background: #795b40;
     color: #fff;
-    border: 1px solid #795b40;
+    border: 1px solid #795b40 !important;
     border-radius: 5px;
     /* padding: 7px 14px; */
     font-size: 12px;
@@ -411,23 +411,22 @@ input[type="text"], input[type="password"], input[type="email"] {
 }
 
 .btnSuccess:hover{
-    background: #63472f;
-    border-color: #63472f;
-    color: white;
+    background: #63472f !important;
+    border-color: #63472f !important;
+    color: white !important;
 }
 
 .btnDefault{
-    font-size: 14px;
-    border-radius: 5px;
-    padding-top: 5px;
-    padding-bottom: 5px;
-    min-width: 100px;
-    color: gray;
+    font-size: 14px !important;
+    border-radius: 5px !important;
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+    min-width: 100px !important;
+    color: gray !important;
     background-color: transparent !important;
 }
 
 .btnDefault:hover{
-    font-weight: bold;
     font-size: 14px;
     border-radius: 5px;
     padding-top: 5px;

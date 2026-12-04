@@ -17,6 +17,8 @@ import { User } from "../../../../../types/user";
 import { getUsers, createUser, updateUser, deleteUser } from "@/lib/api/users";
 import { showConfirmSwal } from "../../../../../components/CustomSwal";
 import { Role } from "@/constants/data";
+import { Department } from "../../../../../types/kenshin/department";
+import { getData } from "@/lib/api/apiEndpoint";
 
 
 export default function UsersPage() {
@@ -34,6 +36,8 @@ export default function UsersPage() {
 
     const [editingUser, setEditingUser] = useState<User | null>(null)
     const [search, setSearch] = useState("");
+
+    const [departmentList, setDepartmentList] = useState<Department[]>([]);
 
     // create user 
 
@@ -273,10 +277,33 @@ export default function UsersPage() {
         }
     };
 
+
+    // =====================================
+        // Fetch Departments
+        // =====================================
+    
+    const fetchDepartments = async () => {
+        try {
+
+            const res = await getData<Department>(
+                "department",
+                1,
+                1000
+            );
+
+            setDepartmentList(res.results);
+
+        } catch (error) {
+            console.error("Department fetching error:", error);
+
+        }
+    };
+
     useEffect(() => {
 
         const timeout = setTimeout(() => {
             fetchUsers(page);
+            fetchDepartments()
         }, 400);
 
         return () => clearTimeout(timeout);
@@ -496,7 +523,7 @@ export default function UsersPage() {
                                 />
                             </div>
                             <div className="col-md-6">
-                                <label>User Role:</label>
+                                <label>Department:</label>
                                 <select 
                                     name="role" 
                                     className="form-control txtStandard"
@@ -504,9 +531,9 @@ export default function UsersPage() {
                                     onChange={handleInputChange}
                                     required
                                 >
-                                    <option value="" hidden>Select Role</option>
+                                    <option value="" hidden>Select Department</option>
                                     {
-                                        Role().map((item) => (
+                                        departmentList.map((item) => (
                                             <option key={item.id} value={item.id}>{item.name}</option>
                                         ))
                                     }

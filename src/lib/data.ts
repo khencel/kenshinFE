@@ -9,8 +9,8 @@ export const BRAND = {
 };
 
 export const NAV_LINKS = [
-  { label: "Home", href: "#home" },
-  { label: "Menu", href: "#menu" },
+  { label: "Home", href: "/" },
+  { label: "Menu", href: "/all-menu" },
   { label: "Branches", href: "#branches" },
   { label: "About Us", href: "#about" },
   { label: "Promotions", href: "#promo" },

@@ -2,65 +2,73 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
 import { User, Menu, X } from "lucide-react";
-import Logo from "./Logo";
 import { NAV_LINKS } from "@/lib/data";
 
 export default function Header() {
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState("Home");
+    const [open, setOpen] = useState(false);
+    const pathname = usePathname();
 
-  return (
-    <header className="k-header">
-      <nav className="navbar navbar-expand-lg">
-        <div className="container k-container k-nav-container">
-          <img src="/logo.png" style={{width:"18%"}} alt="" />
+    return (
+        <header className="k-header">
+            <nav className="navbar">
+                <div className="container k-container k-nav-container">
 
-          <button
-            className="k-mobile-toggle d-lg-none"
-            type="button"
-            aria-label={open ? "Close navigation" : "Open navigation"}
-            aria-expanded={open}
-            onClick={() => setOpen((prev) => !prev)}
-          >
-            {open ? <X size={25} /> : <Menu size={25} />}
-          </button>
+                    {/* Logo */}
+                    <Link href="/" className="k-nav-logo" onClick={() => setOpen(false)}>
+                        <img src="/logo.png" alt="Kenshin Logo" />
+                    </Link>
 
-          <div
-            className={`k-nav-menu ${
-              open ? "k-nav-menu-open" : ""
-            }`}
-          >
-            <ul className="navbar-nav k-nav-list">
-              {NAV_LINKS.map((link) => (
-                <li key={link.label} className="nav-item">
-                  <a
-                    href={link.href}
-                    className={`k-nav-link ${
-                      active === link.label ? "active" : ""
-                    }`}
-                    onClick={() => {
-                      setActive(link.label);
-                      setOpen(false);
-                    }}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+                    {/* Mobile Toggle */}
+                    <button
+                        className="k-mobile-toggle"
+                        type="button"
+                        aria-label={open ? "Close navigation" : "Open navigation"}
+                        aria-expanded={open}
+                        onClick={() => setOpen(prev => !prev)}
+                    >
+                        {open ? <X size={25} /> : <Menu size={25} />}
+                    </button>
 
-            <a
-              href="#reserve"
-              className="btn-outline-kenshin k-mobile-reserve"
-              onClick={() => setOpen(false)}
-            >
-              <User size={15} />
-              Reserve a Table
-            </a>
-          </div>
-        </div>
-      </nav>
-    </header>
-  );
+                    {/* Navigation */}
+                    <div className={`k-nav-menu ${open ? "k-nav-menu-open" : ""}`}>
+
+                        <ul className="navbar-nav k-nav-list">
+                            {NAV_LINKS.map((link) => {
+                                const isActive =
+                                    pathname === link.href ||
+                                    (link.href !== "/" &&
+                                        pathname.startsWith(link.href + "/"));
+
+                                return (
+                                    <li key={link.label} className="nav-item">
+                                        <Link
+                                            href={link.href}
+                                            className={`k-nav-link ${isActive ? "active" : ""}`}
+                                            aria-current={isActive ? "page" : undefined}
+                                            onClick={() => setOpen(false)}
+                                        >
+                                            {link.label}
+                                        </Link>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+
+                        <Link
+                            href="/reservation"
+                            className="btn-outline-kenshin k-mobile-reserve"
+                            onClick={() => setOpen(false)}
+                        >
+                            <User size={15} />
+                            Reserve a Table
+                        </Link>
+
+                    </div>
+                </div>
+            </nav>
+        </header>
+    );
 }

@@ -14,7 +14,10 @@ export default function RootLayout({
         <html lang="en">
             <body>
                 <Providers>
-                    {children}
+                    <main>
+                      {children}
+                    </main>
+                    
                 </Providers>
             </body>
         </html>

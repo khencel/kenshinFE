@@ -37,9 +37,9 @@ export default function Combination() {
     
     
     const initialForm = {
-        first_num: "",
-        second_num: "",
+        name: "",
         description: "",
+        is_active: "",
     };
     
     const [form, setForm] = useState(initialForm)
@@ -53,8 +53,7 @@ export default function Combination() {
 
     const validateForm = () => {
         const requiredFields = [
-            ["first_num", form.first_num, "First Number"],
-            ["second_num", form.second_num, "Second Number"],
+            ["name", form.name, "Name"],
             ["description", form.description, "Description"]
         ];
 
@@ -129,20 +128,24 @@ export default function Combination() {
     const handleSave = async () => {
 
         try {
+
+            const payload = new FormData();
+            payload.append("name", form.name);
+            payload.append("description", form.description);
+            payload.append("is_active", form.is_active)
+            
+
             setSaving(true);
 
             if(editingRecord){
-                await updateRecord(endpoint, editingRecord.id, form);
+                await updateRecord(endpoint, editingRecord.id, payload);
 
                 setToastText(`${titleName} updated successfully.`);
                 setToastStatus("success");
 
             }else{
-                // await createRecord<Department, DepartmentForm>(endpoint, {
-                //     first_num: form.first_num,
-                //     second_num: form.second_num,
-                //     description: form.description,
-                // });
+                await createRecord(endpoint, payload);
+              
                 setToastText(`${titleName} created successfully.`);
                 setToastStatus("success");
             }
@@ -167,11 +170,11 @@ export default function Combination() {
         setEditingRecord(data)
        
         
-        // setForm({
-        //     first_num: data.first_num,
-        //     second_num: data.second_num,
-        //     description: data.description
-        // })
+        setForm({
+            name: data.name,
+            description: data.description,
+            is_active: String(data.is_active)
+        })
 
         setShowModal(true);
     }
@@ -366,18 +369,21 @@ export default function Combination() {
                                             </td>
 
                                             <td className="text-capitalize">
-                                                {/* {item.first_num} */}
+                                                {item.name}
                                               
                                             </td>
 
-                                            <td className="text-capitalize">
-                                                {/* {item.second_num} */}
-                                            </td>
+                                           
 
                                             <td>
                                                 {item.description?.length > 100
                                                     ? `${item.description.slice(0, 100)}...`
                                                     : item.description}
+                                            </td>
+                                            <td>
+                                                <span className={`badge ${item.is_active?"bg-success":"bg-danger"}`}>
+                                                    {item.is_active?"Active":"Inactive"}
+                                                </span>
                                             </td>
                                             <td>
 
@@ -458,53 +464,45 @@ export default function Combination() {
                 content={
                     <>
                         <div className="row">
-                            <div className="col-md-4">
-                                <label className="form-label">First Number: <span className="text-danger">*</span> </label>
-                                <select 
-                                    name="first_num"
+                            <div className="col-md-6">
+                                <label className="form-label">Department Name: <span className="text-danger">*</span> </label>
+                                <input type="text"
                                     className="form-control txtStandard"
-                                    value={form.first_num}
+                                    value={form.name}
+                                    name="name"
                                     onChange={handleInputChange}
-                                >
-                                    <option value="" hidden>First number</option>
-                                    {Array.from({ length: 9 }, (_, index) => (
-                                        <option key={index + 1} value={index + 1}>
-                                            {index + 1}
-                                        </option>
-                                    ))}
-
-                                </select>
+                                />
                             </div>
-                            <div className="col-md-4">
-                                <label className="form-label">Second Number: <span className="text-danger">*</span> </label>
-                                <select 
-                                    name="second_num"
-                                    className="form-control txtStandard"
-                                    value={form.second_num}
-                                    onChange={handleInputChange}
-                                >
-                                    <option value="" hidden>Second number</option>
-                                    {Array.from({ length: 9 }, (_, index) => (
-                                        <option key={index + 1} value={index + 1}>
-                                            {index + 1}
-                                        </option>
-                                    ))}
-
-                                </select>
-                            </div>
+                            
                             
                         </div>
                                     
                         <div className="row">
                             <div className="col mt-3">
                                 <label className="form-label">Description: </label>
-                                <textarea value={form.description} onChange={handleInputChange} placeholder="Ex. Lorem ipsum dolor, sit amet consectetur adipisicing elit. " className="form-control" name="description" rows={5} id=""></textarea>
+                                <textarea value={form.description} style={{borderBottom:"3px solid #8b694b"}} onChange={handleInputChange} placeholder="Ex. Lorem ipsum dolor, sit amet consectetur adipisicing elit. " className="form-control" rows={5} name="description"></textarea>
+                            </div>
+                        </div>
+                        <div className="row mt-2">
+                            <div className="col-md-4">
+                                <label>Status:</label>
+                                <select
+                                    name="is_active"
+                                    className="form-control txtStandard"
+                                    value={String(form.is_active)}
+                                    onChange={handleInputChange}
+                                    required
+                                >
+                                    <option value="" hidden>Select Status</option>
+                                    <option value="true">Active</option>
+                                    <option value="false">Inactive</option>
+                                </select>
                             </div>
                         </div>
                     </> 
                 }
                 onSave={handleSaveConfirm}
-                saveText={editingRecord ? "Update Add-ons" : "Add Combination"}
+                saveText={editingRecord ? `Update ${titleName}` : `Add ${titleName}`}
             />
 
 

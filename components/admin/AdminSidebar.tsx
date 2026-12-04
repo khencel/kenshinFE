@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
+// import { useSession } from "next-auth/react";
+import { getUserFromToken, TokenPayload } from "@/services/auth";
+
 
 export default function Sidebar({ open }: { open: boolean }) {
-    const { data: session } = useSession();
+    // const { data: session } = useSession();
     const pathname = usePathname();
 
     const [managementOpen, setManagementOpen] = useState(
@@ -17,6 +19,8 @@ export default function Sidebar({ open }: { open: boolean }) {
         pathname.startsWith("/charts")
     )
 
+    const [user, setUser] = useState<TokenPayload | null>(null);
+
     // Automatic open kapag nasa management route
     useEffect(() => {
         if (pathname.startsWith("/management")) {
@@ -26,7 +30,14 @@ export default function Sidebar({ open }: { open: boolean }) {
         if (pathname.startsWith("/charts")) {
             setChartsOpen(true);
         }
+
+        setUser(getUserFromToken());
+
+       
+        
     }, [pathname]);
+
+    console.log(user?.first_name);
 
 
     const isActive = (path: string) => {
@@ -61,7 +72,7 @@ export default function Sidebar({ open }: { open: boolean }) {
 
                 {!open && (
                     <span className="brand-icon">
-                        LJ
+                        K
                     </span>
                 )}
 
@@ -81,27 +92,22 @@ export default function Sidebar({ open }: { open: boolean }) {
 
                 <div className="user-avatar">
                     {/* {session?.user?.name?.charAt(0) || "A"} */}
-                    {session?.user?.image ? (
-                        <img
-                            className="user-avatar"
-                            src={session.user.image}
-                            alt="Profile"
-                        />
-                    ) : (
-                        <span>
-                            {session?.user?.name?.charAt(0) || "A"}
-                        </span>
-                    )}
+                   
+                    <span className="text-capitalize">
+                        {user?.first_name?.charAt(0) || "A"}
+                        {user?.last_name?.charAt(0) || "A"}
+                    </span>
+                   
                 </div>
 
-                <div className="sidebar-text">
+                <div className="sidebar-text text-capitalize">
 
                     <div style={{ fontWeight: 600 }}>
-                        {session?.user?.name || "Admin"}
+                        {user?.first_name || "Admin"}
                     </div>
 
                     <small style={{ color: "#adb5bd" }}>
-                        Administrator
+                        {user?.last_name || "Admin"}
                     </small>
 
                 </div>
@@ -240,9 +246,9 @@ export default function Sidebar({ open }: { open: boolean }) {
 
                             {/* CLASSES */}
                             <Link
-                                href="/management/members"
+                                href="/management/folder"
                                 className={`submenu-item ${
-                                    isSubActive("/management/members")
+                                    isSubActive("/management/folder")
                                         ? "sub-active"
                                         : ""
                                 }`}
@@ -252,7 +258,7 @@ export default function Sidebar({ open }: { open: boolean }) {
                                     🏫
                                 </span>
 
-                                File
+                                Folder File
 
                             </Link>
 
