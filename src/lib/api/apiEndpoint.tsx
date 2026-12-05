@@ -85,13 +85,13 @@ export const createRecord = async <T, TData>(
         }
     );
 
+    const result = await response.json();
+
     if (!response.ok) {
-        const error = await response.json();
-        console.error("Create record error:", error);
-        throw new Error(error.detail || "Failed to create record");
+        throw result;
     }
 
-    return response.json();
+    return result;
 };
 
 export const updateRecord = async <T, TData>(

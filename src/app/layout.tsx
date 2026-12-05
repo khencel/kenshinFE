@@ -5,6 +5,7 @@ import "./globals.css";
 // import Navigation from "../../../components/Navigation";
 import Providers from "./provider"
 
+
 export default function RootLayout({
     children,
 }: {
@@ -15,7 +16,9 @@ export default function RootLayout({
             <body>
                 <Providers>
                     <main>
-                      {children}
+                        
+                            {children}
+                        
                     </main>
                     
                 </Providers>

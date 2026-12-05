@@ -5,7 +5,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { BootstrapClient } from "../bootstrap-client";
 import AdminLayout from "@/../components/admin/AdminLayout";
 import AuthGuard from "../../../components/AdminGuard";
-
+import ProtectedRoute from "../../../components/ProtectedRoute";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,7 +27,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
       <>
         <AuthGuard>
-          <AdminLayout>{children}</AdminLayout>
+            <AdminLayout>
+              <ProtectedRoute>{children}</ProtectedRoute>
+            </AdminLayout>
         </AuthGuard>
         <BootstrapClient />
       </>

@@ -1,304 +1,463 @@
 
+"use client";
 
-export default function DashboardPage() {
-  return (
-    <>
-      {/* Page Header */}
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <h1 className="h3 mb-1">
-            Dashboard
-          </h1>
+import { useEffect, useState } from "react";
+import styles from "../../(page)/management/menu/MenuManagement.module.css";
 
-          <p className="text-muted mb-0">
-            Welcome back, Administrator!
-          </p>
-        </div>
+type ReservationSlot = {
+    id: number;
+    startTime: string;
+    endTime: string;
+    time: string;
+    online: number;
+    walkin: number;
+    onlineCapacity: number;
+    walkinCapacity: number;
+};
 
-        <button className="btn btn-primary">
-          <i className="bi bi-download me-2"></i>
-          Generate Report
-        </button>
-      </div>
+const OPENING_HOUR = 10;
+const CLOSING_HOUR = 23;
+const INTERVAL = 2;
 
-      {/* Statistics */}
-      <div className="row g-4 mb-4">
-        {/* Users */}
-        <div className="col-12 col-sm-6 col-xl-3">
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center">
-                <div>
-                  <p className="text-muted mb-1">
-                    Total Users
-                  </p>
+const TOTAL_CAPACITY = 50;
+const ONLINE_CAPACITY = 25;
+const WALKIN_CAPACITY = 25;
 
-                  <h2 className="mb-0 fw-bold">
-                    1,250
-                  </h2>
+// Format 24-hour time to 12-hour time
+const formatTime = (hour: number) => {
+    const period = hour >= 12 ? "PM" : "AM";
+    const displayHour = hour % 12 || 12;
 
-                  <small className="text-success">
-                    <i className="bi bi-arrow-up"></i>{" "}
-                    12.5%
-                  </small>
-                </div>
+    return `${displayHour}:00 ${period}`;
+};
 
-                <div className="bg-primary bg-opacity-10 text-primary rounded p-3">
-                  <i className="bi bi-people fs-3"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+// Generate reservation slots automatically
+const generateSlots = (): ReservationSlot[] => {
+    const slots: ReservationSlot[] = [];
 
-        {/* Vehicles */}
-        <div className="col-12 col-sm-6 col-xl-3">
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center">
-                <div>
-                  <p className="text-muted mb-1">
-                    Vehicles
-                  </p>
+    let currentHour = OPENING_HOUR;
+    let id = 1;
 
-                  <h2 className="mb-0 fw-bold">
-                    856
-                  </h2>
+    // Sample data for demonstration
+    const onlineSample = [18, 25, 8, 12, 5, 20, 3];
+    const walkinSample = [25, 25, 25, 25, 25, 25, 25];
 
-                  <small className="text-success">
-                    <i className="bi bi-arrow-up"></i>{" "}
-                    8.2%
-                  </small>
-                </div>
+    while (currentHour < CLOSING_HOUR) {
+        const endHour = Math.min(
+            currentHour + INTERVAL,
+            CLOSING_HOUR
+        );
 
-                <div className="bg-success bg-opacity-10 text-success rounded p-3">
-                  <i className="bi bi-car-front fs-3"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        slots.push({
+            id: id++,
+            startTime: `${String(currentHour).padStart(2, "0")}:00`,
+            endTime: `${String(endHour).padStart(2, "0")}:00`,
 
-        {/* Parking */}
-        <div className="col-12 col-sm-6 col-xl-3">
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center">
-                <div>
-                  <p className="text-muted mb-1">
-                    Available Parking
-                  </p>
+            time: `${formatTime(currentHour)} - ${formatTime(endHour)}`,
 
-                  <h2 className="mb-0 fw-bold">
-                    124
-                  </h2>
+            online: onlineSample[id - 2] ?? 0,
+            walkin: walkinSample[id - 2] ?? 0,
 
-                  <small className="text-danger">
-                    <i className="bi bi-arrow-down"></i>{" "}
-                    4.3%
-                  </small>
-                </div>
+            onlineCapacity: ONLINE_CAPACITY,
+            walkinCapacity: WALKIN_CAPACITY,
+        });
 
-                <div className="bg-warning bg-opacity-10 text-warning rounded p-3">
-                  <i className="bi bi-p-square fs-3"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        currentHour = endHour;
+    }
 
-        {/* Revenue */}
-        <div className="col-12 col-sm-6 col-xl-3">
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center">
-                <div>
-                  <p className="text-muted mb-1">
-                    Today's Revenue
-                  </p>
+    return slots;
+};
 
-                  <h2 className="mb-0 fw-bold">
-                    ₱45,280
-                  </h2>
+// Get today's date in local timezone
+const getToday = () => {
+    const today = new Date();
 
-                  <small className="text-success">
-                    <i className="bi bi-arrow-up"></i>{" "}
-                    15.8%
-                  </small>
-                </div>
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
 
-                <div className="bg-info bg-opacity-10 text-info rounded p-3">
-                  <i className="bi bi-cash-stack fs-3"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    return `${year}-${month}-${day}`;
+};
 
-      {/* Charts */}
-      <div className="row g-4 mb-4">
-        {/* Revenue Chart Placeholder */}
-        <div className="col-lg-8">
-          <div className="card border-0 shadow-sm">
-            <div className="card-header bg-white border-0 py-3">
-              <h5 className="mb-0">
-                Revenue Overview
-              </h5>
-            </div>
+export default function Dashboard() {
+    const [branch, setBranch] = useState("1");
+    const [date, setDate] = useState(getToday());
 
-            <div className="card-body">
-              <div
-                className="d-flex align-items-center justify-content-center bg-light rounded"
-                style={{ height: "300px" }}
-              >
-                <div className="text-center text-muted">
-                  <i className="bi bi-bar-chart fs-1"></i>
+    const [slots, setSlots] = useState<ReservationSlot[]>(
+        generateSlots()
+    );
 
-                  <p className="mt-2 mb-0">
-                    Revenue Chart
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+    // Reset demo data when branch or date changes.
+    // Replace this with your API fetching logic later.
+    useEffect(() => {
+        setSlots(generateSlots());
+    }, [branch, date]);
 
-        {/* Parking Status */}
-        <div className="col-lg-4">
-          <div className="card border-0 shadow-sm">
-            <div className="card-header bg-white border-0 py-3">
-              <h5 className="mb-0">
-                Parking Status
-              </h5>
-            </div>
+    // Calculate total reservations for the selected date
+    const totalOnline = slots.reduce(
+        (total, slot) => total + slot.online,
+        0
+    );
 
-            <div className="card-body">
-              <div className="mb-4">
-                <div className="d-flex justify-content-between mb-2">
-                  <span>Occupied</span>
-                  <strong>76%</strong>
-                </div>
+    const totalWalkin = slots.reduce(
+        (total, slot) => total + slot.walkin,
+        0
+    );
 
-                <div className="progress">
-                  <div
-                    className="progress-bar bg-danger"
-                    style={{ width: "76%" }}
-                  />
-                </div>
-              </div>
+    const totalRemainingOnline = slots.reduce(
+        (total, slot) =>
+            total + Math.max(0, slot.onlineCapacity - slot.online),
+        0
+    );
 
-              <div className="mb-4">
-                <div className="d-flex justify-content-between mb-2">
-                  <span>Available</span>
-                  <strong>24%</strong>
-                </div>
+    const totalRemainingWalkin = slots.reduce(
+        (total, slot) =>
+            total + Math.max(0, slot.walkinCapacity - slot.walkin),
+        0
+    );
 
-                <div className="progress">
-                  <div
-                    className="progress-bar bg-success"
-                    style={{ width: "24%" }}
-                  />
-                </div>
-              </div>
+    const getPercentage = (value: number, capacity: number) => {
+        return Math.min(100, (value / capacity) * 100);
+    };
 
-              <div className="text-center">
-                <h2 className="fw-bold">
-                  500
+    const getRemaining = (value: number, capacity: number) => {
+        return Math.max(0, capacity - value);
+    };
+
+    const getSlotStatus = (slot: ReservationSlot) => {
+        if (
+            slot.online >= slot.onlineCapacity &&
+            slot.walkin >= slot.walkinCapacity
+        ) {
+            return {
+                label: "Fully Occupied",
+                className: "bg-danger",
+            };
+        }
+
+        if (slot.online >= slot.onlineCapacity) {
+            return {
+                label: "Online Fully Booked",
+                className: "bg-warning text-dark",
+            };
+        }
+
+        return {
+            label: "Available",
+            className: "bg-success",
+        };
+    };
+
+    return (
+        <div className={styles.menuPage}>
+
+            {/* PAGE HEADER */}
+            <div className="mb-4">
+                <h2 className={styles.pageTitle}>
+                    Dahboard
                 </h2>
 
-                <p className="text-muted mb-0">
-                  Total Parking Slots
+                <p className={styles.pageDescription}>
+                    Manage reservation schedules and branch capacity.
                 </p>
-              </div>
             </div>
-          </div>
+
+            <div className={styles.productCard}>
+                <div className="p-3">
+
+                    {/* RESERVATION SETTINGS */}
+                    <h5 className="mb-3">
+                        Reservation Settings
+                    </h5>
+
+                    <div className="row g-3">
+
+                        {/* BRANCH */}
+                        <div className="col-md-6">
+                            <label className="form-label">
+                                Branch
+                            </label>
+
+                            <select
+                                className="form-select"
+                                value={branch}
+                                onChange={(e) =>
+                                    setBranch(e.target.value)
+                                }
+                            >
+                                <option value="1">
+                                    Kenshin Makati
+                                </option>
+
+                                <option value="2">
+                                    Kenshin SMDC
+                                </option>
+                            </select>
+                        </div>
+
+                        {/* DATE */}
+                        <div className="col-md-6">
+                            <label className="form-label">
+                                Reservation Date
+                            </label>
+
+                            <input
+                                type="date"
+                                className="form-control"
+                                min={getToday()}
+                                value={date}
+                                onChange={(e) =>
+                                    setDate(e.target.value)
+                                }
+                            />
+                        </div>
+
+                    </div>
+
+                    <hr className="my-4" />
+
+                    {/* CAPACITY SUMMARY */}
+                    <h5 className="mb-3">
+                        Reservation Capacity
+                    </h5>
+
+                    <div className="row g-3 mb-4">
+
+                        {/* TOTAL CAPACITY */}
+                        <div className="col-md-4">
+                            <div className="border rounded p-3 h-100">
+                                <h3 className="mb-1">
+                                    {TOTAL_CAPACITY}
+                                </h3>
+
+                                <small className="text-muted">
+                                    Total Capacity Per Slot
+                                </small>
+                            </div>
+                        </div>
+
+                        {/* ONLINE CAPACITY */}
+                        <div className="col-md-4">
+                            <div className="border rounded p-3 h-100">
+                                <h3 className="mb-1">
+                                    {ONLINE_CAPACITY}
+                                </h3>
+
+                                <small className="text-muted">
+                                    Online Reservation Capacity
+                                </small>
+                            </div>
+                        </div>
+
+                        {/* WALKIN CAPACITY */}
+                        <div className="col-md-4">
+                            <div className="border rounded p-3 h-100">
+                                <h3 className="mb-1">
+                                    {WALKIN_CAPACITY}
+                                </h3>
+
+                                <small className="text-muted">
+                                    Walk-in Allocation
+                                </small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    
+
+                    <hr className="my-4" />
+
+                    {/* RESERVATION SLOTS */}
+                    <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+
+                        <div>
+                            <h5 className="mb-1">
+                                Reservation Time Slots
+                            </h5>
+
+                            <small className="text-muted">
+                                Operating Hours: 10:00 AM - 11:00 PM
+                                {" | "}
+                                Every 2 Hours
+                            </small>
+                        </div>
+
+                        <span className="badge bg-secondary">
+                            {slots.length} Slots
+                        </span>
+
+                    </div>
+
+                    <div className="row g-3">
+
+                        {slots.map((slot) => {
+                            const status = getSlotStatus(slot);
+
+                            const onlineRemaining = getRemaining(
+                                slot.online,
+                                slot.onlineCapacity
+                            );
+
+                            const walkinRemaining = getRemaining(
+                                slot.walkin,
+                                slot.walkinCapacity
+                            );
+
+                            return (
+                                <div
+                                    className="col-lg-6"
+                                    key={slot.id}
+                                >
+                                    <div className="border rounded p-3 h-100">
+
+                                        {/* SLOT HEADER */}
+                                        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+                                            <strong>
+                                                {slot.time}
+                                            </strong>
+
+                                            <span
+                                                className={`badge ${status.className}`}
+                                            >
+                                                {status.label}
+                                            </span>
+
+                                        </div>
+
+                                        {/* ONLINE RESERVATIONS */}
+                                        <div className="mb-4">
+
+                                            <div className="d-flex justify-content-between mb-2">
+
+                                                <small className="fw-semibold">
+                                                    Online Reservations
+                                                </small>
+
+                                                <small>
+                                                    {slot.online} / {slot.onlineCapacity}
+                                                </small>
+
+                                            </div>
+
+                                            <div
+                                                className="progress"
+                                                style={{ height: "8px" }}
+                                            >
+                                                <div
+                                                    className="progress-bar bg-success"
+                                                    role="progressbar"
+                                                    style={{
+                                                        width: `${getPercentage(
+                                                            slot.online,
+                                                            slot.onlineCapacity
+                                                        )}%`,
+                                                    }}
+                                                />
+                                            </div>
+
+                                            <div className="d-flex justify-content-between mt-2">
+
+                                                <small className="text-muted">
+                                                    {onlineRemaining} remaining
+                                                </small>
+
+                                                {onlineRemaining === 0 && (
+                                                    <small className="text-danger fw-semibold">
+                                                        Fully Booked
+                                                    </small>
+                                                )}
+
+                                            </div>
+
+                                        </div>
+
+                                        {/* WALK-IN ALLOCATION */}
+                                        <div>
+
+                                            <div className="d-flex justify-content-between mb-2">
+
+                                                <small className="fw-semibold">
+                                                    Walk-in Allocation
+                                                </small>
+
+                                                <small>
+                                                    {slot.walkin} / {slot.walkinCapacity}
+                                                </small>
+
+                                            </div>
+
+                                            <div
+                                                className="progress"
+                                                style={{ height: "8px" }}
+                                            >
+                                                <div
+                                                    className="progress-bar bg-secondary"
+                                                    role="progressbar"
+                                                    style={{
+                                                        width: `${getPercentage(
+                                                            slot.walkin,
+                                                            slot.walkinCapacity
+                                                        )}%`,
+                                                    }}
+                                                />
+                                            </div>
+
+                                            <div className="d-flex justify-content-between mt-2">
+
+                                                <small className="text-muted">
+                                                    {walkinRemaining} remaining
+                                                </small>
+
+                                                {walkinRemaining === 0 && (
+                                                    <small className="text-danger fw-semibold">
+                                                        Fully Occupied
+                                                    </small>
+                                                )}
+
+                                            </div>
+
+                                        </div>
+
+                                        {/* SLOT FOOTER */}
+                                        <hr />
+
+                                        <div className="d-flex justify-content-between align-items-center">
+
+                                            <small className="text-muted">
+                                                Total Guests
+                                            </small>
+
+                                            <strong>
+                                                {slot.online + slot.walkin} / {TOTAL_CAPACITY}
+                                            </strong>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+                            );
+                        })}
+
+                    </div>
+
+                    {/* CAPACITY INFORMATION */}
+                    <div className="alert alert-info mt-4 mb-0">
+
+                        <strong>Important:</strong>
+
+                        <p className="mb-0 mt-1 small">
+                            Each reservation slot has a maximum capacity
+                            of 50 guests, divided into 25 online reservations
+                            and 25 walk-in customers. Online and walk-in
+                            allocations are managed separately.
+                        </p>
+
+                    </div>
+
+                </div>
+            </div>
         </div>
-      </div>
-
-      {/* Recent Transactions */}
-      <div className="card border-0 shadow-sm">
-        <div className="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
-          <h5 className="mb-0">
-            Recent Transactions
-          </h5>
-
-          <button className="btn btn-sm btn-outline-primary">
-            View All
-          </button>
-        </div>
-
-        <div className="card-body p-0">
-          <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
-              <thead className="table-light">
-                <tr>
-                  <th>ID</th>
-                  <th>Vehicle</th>
-                  <th>License Plate</th>
-                  <th>Entry Time</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                <tr>
-                  <td>#TRX-001</td>
-                  <td>Toyota Vios</td>
-                  <td>ABC 1234</td>
-                  <td>08:32 AM</td>
-                  <td>₱50.00</td>
-                  <td>
-                    <span className="badge bg-success">
-                      Paid
-                    </span>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td>#TRX-002</td>
-                  <td>Honda Civic</td>
-                  <td>XYZ 5678</td>
-                  <td>08:45 AM</td>
-                  <td>₱80.00</td>
-                  <td>
-                    <span className="badge bg-success">
-                      Paid
-                    </span>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td>#TRX-003</td>
-                  <td>Mitsubishi Xpander</td>
-                  <td>NBC 9012</td>
-                  <td>09:12 AM</td>
-                  <td>₱100.00</td>
-                  <td>
-                    <span className="badge bg-warning text-dark">
-                      Pending
-                    </span>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td>#TRX-004</td>
-                  <td>Ford Ranger</td>
-                  <td>DEF 3456</td>
-                  <td>09:30 AM</td>
-                  <td>₱120.00</td>
-                  <td>
-                    <span className="badge bg-success">
-                      Paid
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </>
-  );
+    );
 }
